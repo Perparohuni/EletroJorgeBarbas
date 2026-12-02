@@ -5,12 +5,12 @@ from django.contrib.auth.forms import UserCreationForm
 class ClienteForms(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['usuario', 'cpf', 'nome', 'telefone', 'email', 'faixa_etaria', 'sexo']
+        fields = ['usuario', 'cpf', 'telefone', 'faixa_etaria', 'sexo']
 
 class BarbeiroForms(forms.ModelForm):
     class Meta:
         model = Barbeiro
-        fields = ['usuario', 'nome', 'especialidade', 'telefone']
+        fields = ['usuario', 'especialidade', 'telefone']
 
 class ServicoForms(forms.ModelForm):
     class Meta:
@@ -48,10 +48,10 @@ class GaleriaForms(forms.ModelForm):
 class UsuarioForms(UserCreationForm):
     class Meta:
         model = Usuario
-        fields = ['username', 'first_name', 'last_name', 'email']
+        fields = ['username', 'email']
 
 
 class ClienteCadastroForms(forms.ModelForm):
     class Meta:
         model = Cliente
-        exclude = ['usuario', 'email']
+        exclude = ['usuario']

@@ -1,11 +1,18 @@
 * {
 	margin: 0;
 	padding: 0;
-	font-family: "Comic Sans MS";
+	font-family: 'Comic Sans MS';
 }
 
 body {
 	background-color: azure;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+main {
+	flex: 1;
 }
 
 h1 {
@@ -15,7 +22,7 @@ h1 {
 
 nav {
 	background-color: gray;
-	padding: 3rem;
+	padding: 2.5rem;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 2rem;
@@ -57,8 +64,8 @@ img {
 
 footer {
 	background-color: black;
-	margin-top: 4rem;
-	padding: 6rem;
+	margin-top: 3em;
+	padding: 3rem;
 	color: white;
 }
 
@@ -77,4 +84,9 @@ ul {
 .list-wrapper {
 	display: flex;
 	justify-content: center;
+}
+
+.link {
+	text-decoration: underline;
+	color: white;
 }

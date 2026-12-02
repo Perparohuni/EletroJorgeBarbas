@@ -19,7 +19,7 @@ class Servico(models.Model):
         ('BARBA', 'Barba'),
         ('HIDRATACAO', 'Hidratação'),
         ('DEPILACAO_NASAL', 'Depilaçao nasal'),
-        ('DEPLICACAO_COMPLETA', 'Depilaçao completa'),
+        ('DEPILCACAO_COMPLETA', 'Depilaçao completa'),
         ('SOBRANCELHA', 'Sobrancelha'),
     ]
     tipo = models.CharField('Serviço', max_length=25, choices=SERVICO_CHOICES, null=False, blank=False)
@@ -39,13 +39,12 @@ class Barbeiro(models.Model):
         ('DEPLICACAO_COMPLETA', 'Depilaçao completa'),
         ('SOBRANCELHA', 'Sobrancelha'),
     ]
-    nome = models.CharField('Nome', max_length=65, null=False, blank=False)
     especialidade = models.CharField('Especialidade', choices=ESPECIALIDADE_CHOICES, max_length=25, null=False, blank=False)
     telefone = models.CharField('Telefone', max_length=13, null=False, unique=True, blank=False)
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='Barbeiro')
 
     def __str__(self):
-        return f'{self.nome}'
+        return f'{self.usuario.username}'
 
 class Cliente(models.Model):
     FAIXA_ETARIA_CHOICES = [
@@ -62,15 +61,13 @@ class Cliente(models.Model):
         ('O', 'Outro'),
     ]
     cpf = models.CharField('CPF', primary_key=True, max_length=11)
-    nome = models.CharField('Nome', max_length=65, null=False, blank=False)
     telefone = models.CharField('Telefone', max_length=13, null=False, unique=True, blank=False)
-    email = models.EmailField('E-mail', unique=True, null=False, blank=False)
     faixa_etaria = models.CharField('Faixa etária', max_length=41, choices=FAIXA_ETARIA_CHOICES, null=False, blank=False)
     sexo = models.CharField('Sexo', choices=SEXO, max_length=2, null=False, blank=False)
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='Cliente')
 
     def __str__(self):
-        return f'{self.nome}'
+        return f'{self.usuario.username}'
 
 class Agendamento(models.Model):
     cliente = models.ForeignKey(Cliente, null=False, on_delete=models.PROTECT, related_name='agendamentos')

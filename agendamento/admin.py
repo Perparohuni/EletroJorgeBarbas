@@ -9,11 +9,11 @@ class AgendamentoAdmin(admin.ModelAdmin):
 
 @admin.register(Cliente)
 class ClienteAdmin(admin.ModelAdmin):
-    list_display = ('cpf', 'nome', 'telefone', 'email', 'faixa_etaria', 'sexo')
+    list_display = ('cpf', 'telefone', 'faixa_etaria', 'sexo')
 
 @admin.register(Barbeiro)
 class BarbeiroAdmin(admin.ModelAdmin):
-    list_display = ('nome', 'especialidade', 'telefone')
+    list_display = ('especialidade', 'telefone')
 
 @admin.register(Servico)
 class ServicoAdmin(admin.ModelAdmin):
@@ -21,7 +21,7 @@ class ServicoAdmin(admin.ModelAdmin):
 
 @admin.register(Usuario)
 class UsuarioAdmin(UserAdmin):
-    list_display = ('tipo_usuario', 'username', 'password', 'first_name', 'last_name')
+    list_display = ('tipo_usuario', 'username', 'password')
 
     fieldsets = UserAdmin.fieldsets + (
         ('Informações adicionais', {
