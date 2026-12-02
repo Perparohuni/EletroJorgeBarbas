@@ -1,0 +1,80 @@
+* {
+	margin: 0;
+	padding: 0;
+	font-family: "Comic Sans MS";
+}
+
+body {
+	background-color: azure;
+}
+
+h1 {
+	text-align: center;
+	font-size: 4rem;
+}
+
+nav {
+	background-color: gray;
+	padding: 3rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2rem;
+}
+
+.menu-header {
+	text-decoration: none;
+	background-color: greenyellow;
+	padding: 1.5rem;
+	border-radius: 50px;
+}
+
+.menu-header:hover {
+	background-color: green;
+}
+
+.titulo-wrapper {
+	display: flex;
+	gap: 3rem;
+	align-items: center;
+	justify-content: center;
+}
+
+img {
+	width: 300px;
+	height: 150px;
+	transform: translateX(-100px);
+}
+
+.texto {
+	margin-top: 3rem;
+	text-align: center;
+	font-size: 2rem;
+	background-color: aqua;
+	border: 2px solid black;
+	box-shadow: 10px 22px 14px black;
+	padding: 5rem;
+}
+
+footer {
+	background-color: black;
+	margin-top: 4rem;
+	padding: 6rem;
+	color: white;
+}
+
+.tituluzinho {
+	font-size: 4rem;
+}
+
+ul {
+	margin-top: 5rem;
+	background-color: chartreuse;
+	padding: 1rem;
+	border: 3px solid black;
+	width: 60rem;
+}
+
+.list-wrapper {
+	display: flex;
+	justify-content: center;
+}

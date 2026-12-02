@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Cadastrar</title>
+		<link rel="stylesheet" href="../static/css/style.css" />
+		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
+	</head>
+	<body>
+		<header>{%include 'components/navbar.html'%}</header>
+		<main>
+			{%include 'components/titulo.html'%}
+
+			<div class="container">
+				<h2>Cadastrar</h2>
+				{%bootstrap_messages%}
+				<form
+					action="{% url 'CadastraCliente' %}"
+					method="POST"
+					class="form"
+					enctype="multipart/form-data"
+				>
+					{%csrf_token%}
+					<h3>Dados de acesso</h3>
+					{%bootstrap_form form_usuario%}
+					<h3>Dados de pessoais</h3>
+					{%bootstrap_form form_cliente%} {%buttons%}
+					<button type="submit" class="btn btn-primary">
+						Cadastrar
+					</button>
+					{%endbuttons%}
+				</form>
+			</div>
+		</main>
+		<footer>{%include 'components/footer.html'%}</footer>
+	</body>
+</html>

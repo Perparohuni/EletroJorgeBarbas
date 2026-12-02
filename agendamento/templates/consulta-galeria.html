@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Lista de fotos</title>
+		<link rel="stylesheet" href="../static/css/style.css" />
+		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
+	</head>
+	<body>
+		<header>{%include 'components/navbar.html'%}</header>
+		<main>
+			{%include 'components/titulo.html'%}
+
+			<div class="container">
+				<h1>Fotos</h1>
+
+				<table class="table table-info border border-dark">
+					<thead>
+						<tr>
+							<th scope="col">Barbeiro</th>
+							<th scope="col">descrição</th>
+							<th scope="col">data</th>
+							<th scope="col">foto</th>
+						</tr>
+					</thead>
+					<tbody>
+						{%for galeria in galerias%}
+						<tr style="height: 15rem">
+							<td>{{galeria.barbeiro}}</td>
+							<td>{{galeria.descricao}}</td>
+							<td>{{galeria.data}}</td>
+							<td>
+								<a
+									href="#modal{{galeria.id}}"
+									data-toggle="modal"
+									>{{galeria.id}}</a
+								>
+							</td>
+						</tr>
+						<div
+							class="modal fade bd-example-modal-lg show"
+							id="modal{{galeria.id}}"
+						></div>
+						{%endfor%}
+					</tbody>
+				</table>
+			</div>
+		</main>
+		<footer>{%include 'components/footer.html'%}</footer>
+	</body>
+</html>

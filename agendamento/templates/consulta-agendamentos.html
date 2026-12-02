@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Lista de agendamento</title>
+		<link rel="stylesheet" href="../static/css/style.css" />
+		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
+	</head>
+	<body>
+		<header>{%include 'components/navbar.html'%}</header>
+		<main>
+			{%include 'components/titulo.html'%}
+
+			<div class="container">
+				<h1>Agendamentos</h1>
+
+				<table class="table table-info border border-dark">
+					<thead>
+						<tr>
+							<th scope="col">Cliente</th>
+							<th scope="col">Barbeiro</th>
+							<th scope="col">Data Agendamento</th>
+							<th scope="col">Horário</th>
+							<th scope="col">Observações</th>
+							<th scope="col">Valor total</th>
+						</tr>
+					</thead>
+					<tbody>
+						{%for agendamento in agendamentos%}
+						<tr>
+							<td>{{agendamento.cliente}}</td>
+							<td>{{agendamento.barbeiro}}</td>
+							<td>{{agendamento.data_agendamento}}</td>
+							<td>{{agendamento.horario}}</td>
+							<td>{{agendamento.observacao}}</td>
+							<td>{{agendamento.total}}</td>
+						</tr>
+						{%endfor%}
+					</tbody>
+				</table>
+			</div>
+		</main>
+		<footer>{%include 'components/footer.html'%}</footer>
+	</body>
+</html>

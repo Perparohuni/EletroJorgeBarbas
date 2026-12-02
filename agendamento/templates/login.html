@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Login</title>
+		<link rel="stylesheet" href="../static/css/style.css" />
+		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
+	</head>
+	<body>
+		<header>{%include 'components/navbar.html'%}</header>
+		<main>
+			{%include 'components/titulo.html'%}
+
+			<div class="container">
+				<h2>Login</h2>
+				{%bootstrap_messages%}
+				<form
+					action="{% url 'login' %}"
+					method="POST"
+					class="form"
+					enctype="multipart/form-data"
+				>
+					{%csrf_token%} {%bootstrap_form form%} {%buttons%}
+					<button type="submit" class="btn btn-primary">Login</button>
+					{%endbuttons%}
+				</form>
+			</div>
+		</main>
+		<footer>{%include 'components/footer.html'%}</footer>
+	</body>
+</html>
