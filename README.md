@@ -27,7 +27,7 @@ O cadastro público cria contas de cliente. O cadastro de barbeiros é feito por
 As instruções abaixo usam Windows e PowerShell. Na raiz do projeto, crie o ambiente virtual e instale as dependências:
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 

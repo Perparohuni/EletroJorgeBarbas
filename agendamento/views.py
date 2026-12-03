@@ -103,24 +103,23 @@ def agendamento(request, pk=None):
     return render(request, 'agendamento.html', {'form': form})
 
 
+@require_POST
 def cancelarAgendamento(request, pk):
     resposta = verificar_acesso(request, 'CLIENTE', 'BARBEIRO')
     if resposta:
         return resposta
     reservas = agendamentosDoUsuario(request.user)
-    reserva = get_object_or_404(reservas, pk=pk)
-    if request.method == 'POST':
-        with transaction.atomic():
-            reserva = get_object_or_404(Agendamento.objects.select_for_update(), pk=pk)
-            get_object_or_404(reservas, pk=pk)
-            if reserva.status != Agendamento.Status.AGENDADO or not reserva.futuro:
-                messages.error(request, 'Somente agendamentos futuros e ativos podem ser cancelados.')
-            else:
-                reserva.status = Agendamento.Status.CANCELADO
-                reserva.save(update_fields=['status'])
-                messages.success(request, 'Agendamento cancelado.')
-        return redirect('consulta-agendamento')
-    return render(request, 'confirmar-operacao.html', {'titulo': 'Cancelar agendamento', 'objeto': reserva})
+    get_object_or_404(reservas, pk=pk)
+    with transaction.atomic():
+        reserva = get_object_or_404(Agendamento.objects.select_for_update(), pk=pk)
+        get_object_or_404(reservas, pk=pk)
+        if reserva.status != Agendamento.Status.AGENDADO or not reserva.futuro:
+            messages.error(request, 'Somente agendamentos futuros e ativos podem ser cancelados.')
+        else:
+            reserva.status = Agendamento.Status.CANCELADO
+            reserva.save(update_fields=['status'])
+            messages.success(request, 'Agendamento cancelado.')
+    return redirect('consulta-agendamento')
 
 
 def consultaGaleria(request):
