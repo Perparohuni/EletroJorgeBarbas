@@ -1,40 +1,59 @@
 {% load static bootstrap5 %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Barbeiros</title>
-    {% bootstrap_css %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% bootstrap_javascript %}
-</head>
-<body>
-    <header>{% include 'components/navbar.html' %}</header>
-    <main>
-        {% include 'components/titulo.html' %}
-        <div class="container">
-            {% bootstrap_messages %}
-            <h1>Barbeiros</h1>
-            <p><a href="{% url 'CadastraBarbeiro' %}">Cadastrar barbeiro</a></p>
-            <div class="table-responsive">
-                <table class="table table-info border border-dark">
-                    <thead><tr><th>Usuário</th><th>Especialidade</th><th>E-mail</th><th>Telefone</th><th>Ações</th></tr></thead>
-                    <tbody>
-                        {% for barbeiro in barbeiros %}
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Barbeiros</title>
+        {% bootstrap_css %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {% bootstrap_javascript %}
+    </head>
+    <body>
+        <header>
+            {% include "components/navbar.html" %}
+        </header>
+        <main>
+            {% include "components/titulo.html" %}
+            <div class="container">
+                {% bootstrap_messages %}
+                <h1>Barbeiros</h1>
+                {% if user.tipo_usuario == "ACIONISTA" %}
+                    <a class="btn btn-primary mb-3" href="{% url 'CadastraBarbeiro' %}">Cadastrar barbeiro</a>
+                {% endif %}
+                <div class="table-responsive">
+                    <table class="table table-info border border-dark">
+                        <thead>
                             <tr>
-                                <td>{{ barbeiro.usuario }}</td><td>{{ barbeiro.get_especialidade_display }}</td>
-                                <td>{{ barbeiro.usuario.email }}</td><td>{{ barbeiro.telefone }}</td>
-                                <td><a href="{% url 'editar-barbeiro' barbeiro.pk %}">Editar</a></td>
+                                <th>Nome de usuário</th>
+                                <th>Especialidade</th>
+                                <th>E-mail</th>
+                                <th>Telefone</th>
+                                <th>Ações</th>
                             </tr>
-                        {% empty %}
-                            <tr><td colspan="5">Nenhum barbeiro cadastrado.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            {% for barbeiro in barbeiros %}
+                                <tr>
+                                    <td>{{ barbeiro.usuario.username }}</td>
+                                    <td>{{ barbeiro.get_especialidade_display }}</td>
+                                    <td>{{ barbeiro.usuario.email }}</td>
+                                    <td>{{ barbeiro.telefone }}</td>
+                                    <td><a class="btn btn-sm btn-primary"
+                                           href="{% url 'editar-barbeiro' barbeiro.pk %}">Editar</a></td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5">Nenhum barbeiro cadastrado.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </main>
-    <footer>{% include 'components/footer.html' %}</footer>
-</body>
+        </main>
+        <footer>
+            {% include "components/footer.html" %}
+        </footer>
+    </body>
 </html>

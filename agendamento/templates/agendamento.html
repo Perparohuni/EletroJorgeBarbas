@@ -1,28 +1,95 @@
 {% load static bootstrap5 %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Agendamento</title>
-    {% bootstrap_css %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% bootstrap_javascript %}
-</head>
-<body>
-    <header>{% include 'components/navbar.html' %}</header>
-    <main>
-        {% include 'components/titulo.html' %}
-        <div class="container">
-            {% bootstrap_messages %}
-            <h1>Agendamento</h1>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {% bootstrap_form form %}
-                <button class="btn btn-primary" type="submit">Salvar</button>
-            </form>
-        </div>
-    </main>
-    <footer>{% include 'components/footer.html' %}</footer>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Agendamento</title>
+        {% bootstrap_css %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {% bootstrap_javascript %}
+    </head>
+    <body>
+        <header>
+            {% include "components/navbar.html" %}
+        </header>
+        <main>
+            {% include "components/titulo.html" %}
+            <div class="container">
+                {% bootstrap_messages %}
+                <h1>Agendamento</h1>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <div class="mb-3">
+                        <label class="form-label" for="id_valor_servico">Valor do serviço</label>
+                        <input class="form-control" id="id_valor_servico" type="text" placeholder="Selecione um serviço" readonly>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Salvar</button>
+                </form>
+                <script>
+                    const campoBarbeiro = document.getElementById('id_barbeiro');
+                    const campoServico = document.getElementById('id_servico');
+                    const campoValorServico = document.getElementById('id_valor_servico');
+
+                    function filtrarOpcoes(campo, atributo, tipo) {
+                        Array.from(campo.options).forEach((opcao) => {
+                            const incompativel = tipo && opcao.value && opcao.dataset[atributo] !== tipo;
+                            opcao.hidden = Boolean(incompativel);
+                            opcao.disabled = Boolean(incompativel);
+                        });
+                    }
+
+                    function atualizarServicos() {
+                        const tipo = campoBarbeiro.selectedOptions[0]?.dataset.especialidade || '';
+                        filtrarOpcoes(campoServico, 'tipo', tipo);
+
+                        if (tipo && campoServico.selectedOptions[0]?.dataset.tipo !== tipo) {
+                            const servicoCompativel = Array.from(campoServico.options).find(
+                                (opcao) => opcao.dataset.tipo === tipo,
+                            );
+                            campoServico.value = servicoCompativel?.value || '';
+                        }
+                        atualizarValorServico();
+                    }
+
+                    function atualizarValorServico() {
+                        const preco = campoServico.selectedOptions[0]?.dataset.preco;
+                        campoValorServico.value = preco
+                            ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(preco))
+                            : '';
+                    }
+
+                    function atualizarBarbeiros() {
+                        const tipo = campoServico.selectedOptions[0]?.dataset.tipo || '';
+                        filtrarOpcoes(campoBarbeiro, 'especialidade', tipo);
+
+                        if (tipo && campoBarbeiro.selectedOptions[0]?.dataset.especialidade !== tipo) {
+                            campoBarbeiro.value = '';
+                        }
+                    }
+
+                    campoBarbeiro.addEventListener('change', () => {
+                        atualizarServicos();
+                        atualizarBarbeiros();
+                    });
+                    campoServico.addEventListener('change', () => {
+                        atualizarBarbeiros();
+                        atualizarValorServico();
+                    });
+
+                    if (campoBarbeiro.value) {
+                        atualizarServicos();
+                        atualizarBarbeiros();
+                    } else if (campoServico.value) {
+                        atualizarBarbeiros();
+                    }
+                    atualizarValorServico();
+                </script>
+            </div>
+        </main>
+        <footer>
+            {% include "components/footer.html" %}
+        </footer>
+    </body>
 </html>

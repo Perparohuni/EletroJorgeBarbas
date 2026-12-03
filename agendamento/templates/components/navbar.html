@@ -3,20 +3,17 @@
     <a class="menu-header" href="{% url 'servicos' %}">Serviços</a>
     <a class="menu-header" href="{% url 'consulta-galeria' %}">Galeria</a>
     {% if user.is_authenticated %}
-        {% if user.tipo_usuario == 'ACIONISTA' or user.tipo_usuario == 'CLIENTE' %}
+        {% if user.tipo_usuario == "ACIONISTA" or user.tipo_usuario == "CLIENTE" %}
             <a class="menu-header" href="{% url 'agendamento' %}">Fazer agendamento</a>
         {% endif %}
         <a class="menu-header" href="{% url 'consulta-agendamento' %}">Consultar agendamentos</a>
-        {% if user.tipo_usuario == 'ACIONISTA' or user.tipo_usuario == 'BARBEIRO' %}
-            <a class="menu-header" href="{% url 'gerenciar-servicos' %}">Gerenciar serviços</a>
-            <a class="menu-header" href="{% url 'CadastraGaleria' %}">Cadastrar fotos</a>
-        {% endif %}
-        {% if user.tipo_usuario == 'ACIONISTA' %}
+        {% if user.tipo_usuario == "ACIONISTA" or user.tipo_usuario == "BARBEIRO" %}
             <a class="menu-header" href="{% url 'consulta-cliente' %}">Clientes</a>
-            <a class="menu-header" href="{% url 'consulta-barbeiro' %}">Barbeiros</a>
-            <a class="menu-header" href="{% url 'admin:index' %}">Administração</a>
         {% endif %}
-        {% if user.tipo_usuario == 'CLIENTE' or user.tipo_usuario == 'BARBEIRO' %}
+        {% if user.tipo_usuario == "ACIONISTA" %}
+            <a class="menu-header" href="{% url 'consulta-barbeiro' %}">Barbeiros</a>
+        {% endif %}
+        {% if user.tipo_usuario == "CLIENTE" or user.tipo_usuario == "BARBEIRO" or user.tipo_usuario == "ACIONISTA" %}
             <a class="menu-header" href="{% url 'perfil' %}">Meu perfil</a>
         {% endif %}
         <form method="post" action="{% url 'logout' %}" class="d-inline">

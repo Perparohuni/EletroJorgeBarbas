@@ -1,75 +1,79 @@
 # Eletro Jorge Barbas
 
-Sistema de barbearia para gerenciar clientes, barbeiros, serviços, agendamentos e fotos de atendimentos. O app `agendamento` reúne os modelos, formulários, views, templates e arquivos estáticos. O pacote `barbers_masters` contém a configuração e as URLs do projeto.
+Sistema web para uma barbearia, desenvolvido com Django. Permite cadastrar clientes e barbeiros, consultar serviços, organizar agendamentos e publicar fotos dos atendimentos em uma galeria.
 
 ## Tecnologias
 
-- Python 3.13, Django 4.2 e autenticação com o modelo `Usuario`.
-- MySQL 8 como banco de dados.
-- Bootstrap 5 para a interface e o modal da galeria.
-- Pillow e django-stdimage para imagens e miniaturas em `media/fotos_servicos/`.
+- Python e Django 4.2;
+- MySQL;
+- Bootstrap 5;
+- Pillow e django-stdimage para upload e miniaturas de imagens.
 
-## Instalação no Windows
+As dependências Python estão listadas em `requirements.txt`.
 
-No PowerShell, na raiz do projeto:
+## Perfis de acesso
+
+| Perfil    | Funcionalidades                                                                                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitante | Consultar serviços ativos e a galeria; cadastrar uma conta de cliente; entrar na conta.                                                                                    |
+| Cliente   | Consultar e editar o próprio perfil; agendar serviços ativos; consultar e cancelar os próprios agendamentos futuros.                                                       |
+| Barbeiro  | Consultar serviços e agendamentos vinculados a si; cadastrar clientes; editar perfis de clientes; cadastrar e alterar os serviços oferecidos; gerenciar as próprias fotos. |
+| Acionista | Acesso total                                                                                                                                                               |
+
+O cadastro público cria contas de cliente. O cadastro de barbeiros é feito por um acionista. As permissões são verificadas nas views do servidor.
+
+## Instalação e execução
+
+As instruções abaixo usam Windows e PowerShell. Na raiz do projeto, crie o ambiente virtual e instale as dependências:
 
 ```powershell
-py -3.13 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Crie o banco MySQL abaixo se ele ainda não existir. A conexão fica em `DATABASES`, no arquivo `barbers_masters/settings.py`. Se o usuário ou a senha do seu MySQL forem diferentes, ajuste os valores nesse arquivo.
+Crie um banco MySQL chamado `barbers`:
 
 ```sql
-CREATE DATABASE barbers CHARACTER SET utf8mb4;
+CREATE DATABASE barbers;
 ```
+
+Configure nome do banco, usuário, senha e endereço do servidor em `DATABASES`, no arquivo `barbers_masters/settings.py`. Em seguida, aplique as migrações e inicie o servidor:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Acesse `http://127.0.0.1:8000/`. Crie um superusuário com `createsuperuser` e entre no painel padrão do Django em `/admin/`. Em **Usuários**, edite essa conta e selecione **Acionista** no campo **Tipo de usuário** para habilitar o perfil nas páginas da barbearia. Defina `DJANGO_SECRET_KEY` no ambiente para usar uma chave própria. A interface carrega o Bootstrap por CDN.
+A aplicação ficará disponível em `http://127.0.0.1:8000/`.
 
-A migração `0006_regras_agendamento` converte o tipo legado `USUARIO` em `CLIENTE` e preenche a duração de cada reserva existente com a duração registrada no serviço associado. Nas novas reservas, preço e duração são gravados no momento da reserva.
+## Criar a conta de acionista
 
-As páginas da barbearia usam `tipo_usuario` para verificar o perfil. O painel `/admin/` usa as permissões padrão do Django.
-
-## Perfis e roteiro de demonstração
-
-| Perfil | Operações |
-| --- | --- |
-| Visitante | Consulta serviços ativos e fotos da galeria. Pode abrir a tela de login e cadastrar uma conta de cliente ou barbeiro. |
-| Cliente | Consulta e atualiza o próprio perfil. Agenda um serviço ativo, lista seus atendimentos e cancela reservas futuras. |
-| Barbeiro | Consulta e atualiza o próprio perfil, gerencia serviços, lista e cancela seus atendimentos futuros e gerencia suas próprias fotos. |
-| Acionista | Acessa o painel Django, gerencia cadastros e galeria e consulta todos os agendamentos. Pode criar reservas em nome de clientes e editar ou cancelar reservas futuras. |
-
-1. Como visitante, crie um cliente e um barbeiro. Tente cadastrar um usuário repetido e entrar com senha incorreta.
-2. Entre como barbeiro, cadastre um serviço de 45 minutos e publique uma foto. Abra a galeria em uma janela deslogada e clique na miniatura. Confira a imagem ampliada, a descrição, o barbeiro e o botão de fechar.
-3. Como cliente, marque o serviço para uma data futura às 14h. Tente reservar o mesmo barbeiro às 14h30 usando outro cliente. Confira a recusa e tente novamente às 14h45.
-4. Confira a listagem com cada conta. Entre como acionista para ver todas as reservas. Com o cliente original, confirme o cancelamento e confira o status no histórico.
-5. Desative o serviço como barbeiro. Confira que ele saiu do catálogo público e das opções de novas reservas.
-
-## Evidências de testes
-
-Com o MySQL configurado, a conta de banco usada pelos testes precisa poder criar e remover o banco temporário do Django.
+Crie uma conta administrativa do Django:
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test -v 2
+.\.venv\Scripts\python.exe manage.py createsuperuser
 ```
 
-| Cenário automatizado | Resultado |
-| --- | --- |
-| Cadastro, senha, login e perfil | Rejeitou usuário, e-mail, CPF e telefone duplicados, senhas divergentes e login incorreto. Vinculou os perfis corretos. |
-| Acesso direto às URLs | Bloqueou cliente no cadastro de serviços e barbeiro na criação de agendamento. Liberou o painel ao acionista. |
-| Consulta e cancelamento | Filtrou a lista pelo participante, negou acesso a reservas alheias e recusou cancelamento passado ou sem CSRF. |
-| Regras de agendamento | Bloqueou serviço inativo, data passada e choques de horário do cliente ou barbeiro, inclusive intervalos que atravessam a meia-noite. |
-| Concorrência | Duas requisições simultâneas para o mesmo barbeiro e horário produziram uma única reserva no MySQL. |
-| Serviços e galeria | Validou preço e duração, permitiu desativação, vinculou a foto ao barbeiro logado e verificou a miniatura e a marcação do modal na página pública. |
+Inicie o servidor, entre em `/admin/` com essa conta e altere **Tipo de usuário** para **Acionista**. Depois, use a aplicação para cadastrar barbeiros e clientes.
 
-Resultado da execução em banco de teste MySQL 8. **16 testes passaram**. Em SQLite, **15 testes passaram** e o teste de bloqueio de linha foi ignorado por depender do MySQL. Uma verificação adicional migrou um usuário e uma reserva legados em um banco isolado e conferiu o novo tipo, a duração e o status. A interação com o modal no navegador está no roteiro manual.
+## Demonstração da aplicação
 
-## Identificação
+1. Cadastre uma conta de cliente e entre no sistema.
+2. Com uma conta acionista, cadastre um barbeiro.
+3. Entre como barbeiro, cadastre serviços e uma foto para a galeria; também é possível cadastrar clientes.
+4. Como cliente, agende um serviço ativo e consulte o atendimento. O sistema verifica conflitos considerando a duração reservada.
+5. Confira os agendamentos conforme o perfil, cancele uma reserva futura e abra uma foto da galeria para visualizar o modal.
 
-Autores identificados no histórico do repositório pelos nomes de usuário **PedroHBaron** e **Perparohuni**.
+## Organização do projeto
+
+- `agendamento/models.py`: usuários, perfis, serviços, agendamentos e galeria;
+- `agendamento/forms.py`: formulários e validações;
+- `agendamento/views.py`: fluxos da aplicação e controle de acesso;
+- `agendamento/templates/`: páginas HTML e componentes compartilhados;
+- `agendamento/static/`: estilos e imagens estáticas;
+- `agendamento/migrations/`: migrações do banco de dados;
+- `barbers_masters/`: configurações e rotas do projeto Django.
+
+## Integrante
+
+Pedro Henrique Baron

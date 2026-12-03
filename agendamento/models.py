@@ -23,9 +23,7 @@ class Servico(models.Model):
     SERVICO_CHOICES = [
         ('CABELO', 'Cabelo'),
         ('BARBA', 'Barba'),
-        ('HIDRATACAO', 'Hidratação'),
-        ('DEPILACAO_NASAL', 'Depilaçao nasal'),
-        ('DEPILCACAO_COMPLETA', 'Depilaçao completa'),
+        ('DEPILACAO_NASAL', 'Depilação nasal'),
         ('SOBRANCELHA', 'Sobrancelha'),
     ]
     tipo = models.CharField('Serviço', max_length=25, choices=SERVICO_CHOICES, null=False, blank=False)
@@ -34,15 +32,13 @@ class Servico(models.Model):
     ativo = models.BooleanField('Ativo', default=True)
 
     def __str__(self):
-        return f'{self.tipo}'
+        return f'{self.get_tipo_display()}'
 
 class Barbeiro(models.Model):
     ESPECIALIDADE_CHOICES = [
         ('CABELO', 'Cabelo'),
         ('BARBA', 'Barba'),
-        ('HIDRATACAO', 'Hidratação'),
-        ('DEPILACAO_NASAL', 'Depilaçao nasal'),
-        ('DEPLICACAO_COMPLETA', 'Depilaçao completa'),
+        ('DEPILACAO_NASAL', 'Depilação nasal'),
         ('SOBRANCELHA', 'Sobrancelha'),
     ]
     especialidade = models.CharField('Especialidade', choices=ESPECIALIDADE_CHOICES, max_length=25, null=False, blank=False)
@@ -50,7 +46,7 @@ class Barbeiro(models.Model):
     usuario = models.OneToOneField(Usuario, on_delete=models.CASCADE, related_name='Barbeiro')
 
     def __str__(self):
-        return f'{self.usuario.username}'
+        return f'{self.usuario.username} ({self.get_especialidade_display()})'
 
 class Cliente(models.Model):
     FAIXA_ETARIA_CHOICES = [
@@ -58,8 +54,6 @@ class Cliente(models.Model):
         ('ADOLESCENTE', 'Adolescente'),
         ('ADULTO', 'Adulto'),
         ('IDOSO', 'Idoso'),
-        ('ANCIAO', 'Ancião'),
-        ('ENTIDADE', 'Entidade'),
     ]
     SEXO = [
         ('M', 'Masculino'),

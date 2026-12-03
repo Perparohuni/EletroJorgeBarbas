@@ -1,5 +1,3 @@
-from functools import wraps
-
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -12,18 +10,14 @@ from .forms import AgendamentoForms, BarbeiroForms, ClienteForms, EmailForms, Ga
 from .models import Agendamento, Barbeiro, Cliente, Galeria, Servico
 
 
-def perfis(*tipos):
-    def decorar(view):
-        @wraps(view)
-        def protegida(request, *args, **kwargs):
-            if not request.user.is_authenticated:
-                messages.error(request, 'Entre na sua conta para acessar esta página.')
-                return redirect('login')
-            if request.user.tipo_usuario != 'ACIONISTA' and request.user.tipo_usuario not in tipos:
-                raise PermissionDenied('Seu perfil não tem acesso a esta página.')
-            return view(request, *args, **kwargs)
-        return protegida
-    return decorar
+def verificar_acesso(request, *tipos):
+    if not request.user.is_authenticated:
+        messages.error(request, 'Entre na sua conta para acessar esta página.')
+        return redirect('login')
+    if request.user.tipo_usuario != 'ACIONISTA' and request.user.tipo_usuario not in tipos:
+        messages.error(request, 'Seu perfil não tem permissão para acessar esta página.')
+        return redirect('index')
+    return None
 
 
 def index(request):
@@ -31,25 +25,23 @@ def index(request):
 
 
 def servicos(request):
-    return render(request, 'servicos.html', {'servicos': Servico.objects.filter(ativo=True).order_by('tipo')})
+    pode_editar = request.user.is_authenticated and request.user.tipo_usuario in ('BARBEIRO', 'ACIONISTA')
+    servicos = Servico.objects.order_by('tipo')
+    if not pode_editar:
+        servicos = servicos.filter(ativo=True)
+    return render(request, 'servicos.html', {'servicos': servicos, 'pode_editar': pode_editar})
 
 
-@perfis('BARBEIRO')
-def gerenciarServicos(request):
-    return render(request, 'servicos.html', {
-        'servicos': Servico.objects.order_by('tipo'),
-        'gerenciar': True,
-    })
-
-
-@perfis('BARBEIRO')
 def CadastraServico(request, pk=None):
+    resposta = verificar_acesso(request, 'BARBEIRO')
+    if resposta:
+        return resposta
     servico = get_object_or_404(Servico, pk=pk) if pk is not None else None
     form = ServicoForms(request.POST if request.method == 'POST' else None, instance=servico)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Serviço salvo com sucesso.')
-        return redirect('gerenciar-servicos')
+        return redirect('servicos')
     return render(request, 'cadastro-servico.html', {'form': form})
 
 
@@ -62,21 +54,27 @@ def agendamentosDoUsuario(usuario):
     return reservas.filter(cliente__usuario=usuario)
 
 
-@perfis('CLIENTE', 'BARBEIRO')
 def consultaAgendamento(request):
+    resposta = verificar_acesso(request, 'CLIENTE', 'BARBEIRO')
+    if resposta:
+        return resposta
     reservas = agendamentosDoUsuario(request.user).order_by('data_agendamento', 'horario', 'pk')
     return render(request, 'consulta-agendamentos.html', {'agendamentos': reservas})
 
 
-@perfis('CLIENTE')
 def agendamento(request, pk=None):
+    resposta = verificar_acesso(request, 'CLIENTE')
+    if resposta:
+        return resposta
     reserva = None
     cliente = None
     if pk is not None:
-        if request.user.tipo_usuario != 'ACIONISTA':
-            raise PermissionDenied()
+        resposta = verificar_acesso(request)
+        if resposta:
+            return resposta
         reserva = get_object_or_404(Agendamento, pk=pk, status=Agendamento.Status.AGENDADO)
         if not reserva.futuro:
+            messages.error(request, 'Só é possível reagendar atendimentos futuros.')
             raise PermissionDenied('Só é possível reagendar atendimentos futuros.')
     if request.user.tipo_usuario != 'ACIONISTA':
         cliente = Cliente.objects.filter(usuario=request.user).first()
@@ -105,8 +103,10 @@ def agendamento(request, pk=None):
     return render(request, 'agendamento.html', {'form': form})
 
 
-@perfis('CLIENTE', 'BARBEIRO')
 def cancelarAgendamento(request, pk):
+    resposta = verificar_acesso(request, 'CLIENTE', 'BARBEIRO')
+    if resposta:
+        return resposta
     reservas = agendamentosDoUsuario(request.user)
     reserva = get_object_or_404(reservas, pk=pk)
     if request.method == 'POST':
@@ -134,12 +134,17 @@ def fotosDoUsuario(usuario):
     return Galeria.objects.filter(barbeiro__usuario=usuario)
 
 
-@perfis('BARBEIRO')
 def CadastraGaleria(request, pk=None):
+    resposta = verificar_acesso(request, 'BARBEIRO')
+    if resposta:
+        return resposta
     foto = get_object_or_404(fotosDoUsuario(request.user), pk=pk) if pk is not None else None
     barbeiro = None if request.user.tipo_usuario == 'ACIONISTA' else get_object_or_404(Barbeiro, usuario=request.user)
     form = GaleriaForms(
-        request.POST if request.method == 'POST' else None, request.FILES, instance=foto, barbeiro=barbeiro,
+        request.POST if request.method == 'POST' else None,
+        request.FILES if request.method == 'POST' else None,
+        instance=foto,
+        barbeiro=barbeiro,
     )
     if request.method == 'POST' and form.is_valid():
         form.save()
@@ -148,14 +153,15 @@ def CadastraGaleria(request, pk=None):
     return render(request, 'cadastro-galeria.html', {'form': form})
 
 
-@perfis('BARBEIRO')
+@require_POST
 def excluirFoto(request, pk):
+    resposta = verificar_acesso(request, 'BARBEIRO')
+    if resposta:
+        return resposta
     foto = get_object_or_404(fotosDoUsuario(request.user), pk=pk)
-    if request.method == 'POST':
-        foto.delete()
-        messages.success(request, 'Foto removida da galeria.')
-        return redirect('consulta-galeria')
-    return render(request, 'confirmar-operacao.html', {'titulo': 'Excluir foto', 'objeto': foto})
+    foto.delete()
+    messages.success(request, 'Foto removida da galeria.')
+    return redirect('consulta-galeria')
 
 
 def logar(request):
@@ -169,8 +175,10 @@ def logar(request):
 
 
 @require_POST
-@perfis('CLIENTE', 'BARBEIRO')
 def deslogar(request):
+    resposta = verificar_acesso(request, 'CLIENTE', 'BARBEIRO')
+    if resposta:
+        return resposta
     logout(request)
     return redirect('index')
 
@@ -202,38 +210,70 @@ def cadastroPerfil(request, tipo):
     })
 
 
-def cadastrar(request, tipo='CLIENTE'):
+def cadastrar(request):
     if request.user.is_authenticated:
         return redirect('index')
-    return cadastroPerfil(request, tipo)
-
-
-@perfis()
-def CadastraCliente(request):
     return cadastroPerfil(request, 'CLIENTE')
 
 
-@perfis()
+def CadastraCliente(request):
+    resposta = verificar_acesso(request, 'BARBEIRO')
+    if resposta:
+        return resposta
+    return cadastroPerfil(request, 'CLIENTE')
+
+
 def CadastraBarbeiro(request):
+    resposta = verificar_acesso(request)
+    if resposta:
+        return resposta
     return cadastroPerfil(request, 'BARBEIRO')
 
 
-@perfis()
 def consultaCliente(request):
+    resposta = verificar_acesso(request, 'BARBEIRO')
+    if resposta:
+        return resposta
     return render(request, 'consulta-clientes.html', {'clientes': Cliente.objects.select_related('usuario')})
 
 
-@perfis()
 def consultaBarbeiro(request):
+    resposta = verificar_acesso(request)
+    if resposta:
+        return resposta
     return render(request, 'consulta-barbeiros.html', {'barbeiros': Barbeiro.objects.select_related('usuario')})
 
 
-@perfis('CLIENTE', 'BARBEIRO')
 def editarPerfil(request, tipo=None, pk=None):
-    if pk is not None and request.user.tipo_usuario != 'ACIONISTA':
-        raise PermissionDenied()
-
+    resposta = verificar_acesso(request, 'CLIENTE', 'BARBEIRO')
+    if resposta:
+        return resposta
     tipo = tipo or request.user.tipo_usuario
+    if pk is not None and request.user.tipo_usuario != 'ACIONISTA' and not (
+        request.user.tipo_usuario == 'BARBEIRO' and tipo == 'CLIENTE'
+    ):
+        messages.error(request, 'Você não tem permissão para editar este perfil.')
+        return redirect('index')
+
+    if pk is None and tipo == 'ACIONISTA':
+        dados = request.POST if request.method == 'POST' else None
+        form_usuario = EmailForms(dados, instance=request.user)
+        if dados is not None and form_usuario.is_valid():
+            try:
+                with transaction.atomic():
+                    form_usuario.save()
+            except IntegrityError:
+                form_usuario.add_error(None, 'Os dados informados já estão em uso.')
+            else:
+                messages.success(request, 'Dados cadastrais atualizados.')
+                return redirect(request.path)
+        return render(request, 'perfil.html', {
+            'usuario_perfil': request.user,
+            'titulo': 'Acionista',
+            'form': None,
+            'form_usuario': form_usuario,
+        })
+
     modelo, formulario, titulo = (
         (Cliente, ClienteForms, 'Cliente') if tipo == 'CLIENTE'
         else (Barbeiro, BarbeiroForms, 'Barbeiro')
@@ -258,6 +298,7 @@ def editarPerfil(request, tipo=None, pk=None):
             return redirect(request.path)
     return render(request, 'perfil.html', {
         'perfil': perfil,
+        'usuario_perfil': perfil.usuario,
         'titulo': titulo,
         'form': form,
         'form_usuario': form_usuario,

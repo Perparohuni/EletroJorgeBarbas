@@ -3,7 +3,6 @@ from django.urls import path
 from django.conf.urls.static import static
 from agendamento.views import *
 from django.conf import settings
-# import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -11,12 +10,10 @@ urlpatterns = [
     path('login', logar, name='login'),
     path('logout', deslogar, name='logout'),
     path('cadastrar', cadastrar, name='cadastrar'),
-    path('cadastrar-barbeiro', cadastrar, {'tipo': 'BARBEIRO'}, name='cadastrar-barbeiro'),
     path('perfil', editarPerfil, name='perfil'),
     path('cliente/<str:pk>/editar', editarPerfil, {'tipo': 'CLIENTE'}, name='editar-cliente'),
     path('barbeiro/<int:pk>/editar', editarPerfil, {'tipo': 'BARBEIRO'}, name='editar-barbeiro'),
     path('servicos', servicos, name='servicos'),
-    path('gerenciar-servicos', gerenciarServicos, name='gerenciar-servicos'),
     path('servico/<int:pk>/editar', CadastraServico, name='editar-servico'),
     path('agendamento', agendamento, name='agendamento'),
     path('CadastraCliente', CadastraCliente, name='CadastraCliente'),

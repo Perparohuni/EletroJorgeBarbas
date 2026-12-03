@@ -1,58 +1,114 @@
 {% load static bootstrap5 %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Galeria</title>
-    {% bootstrap_css %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% bootstrap_javascript %}
-</head>
-<body>
-    <header>{% include 'components/navbar.html' %}</header>
-    <main>
-        {% include 'components/titulo.html' %}
-        <div class="container">
-            {% bootstrap_messages %}
-            <h1>Galeria</h1>
-            <div class="row g-3">
-                {% for galeria in galerias %}
-                    <article class="col-12 col-sm-6 col-lg-4">
-                        <div class="card h-100">
-                            <button type="button" class="btn p-0" data-bs-toggle="modal" data-bs-target="#foto-{{ galeria.pk }}" aria-label="Ampliar foto: {{ galeria.descricao }}">
-                                <img class="img-fluid" src="{{ galeria.foto.thumb.url }}" alt="{{ galeria.descricao }}" loading="lazy">
-                            </button>
-                            <div class="card-body">
-                                <p>{{ galeria.descricao }}</p>
-                                <p>{{ galeria.barbeiro }} · {{ galeria.data }}</p>
-                                {% if user.tipo_usuario == 'ACIONISTA' or user.pk == galeria.barbeiro.usuario_id and user.tipo_usuario == 'BARBEIRO' %}
-                                    <a href="{% url 'editar-foto' galeria.pk %}">Editar</a>
-                                    <a href="{% url 'excluir-foto' galeria.pk %}">Excluir</a>
-                                {% endif %}
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Galeria</title>
+        {% bootstrap_css %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {% bootstrap_javascript %}
+    </head>
+    <body>
+        <header>
+            {% include "components/navbar.html" %}
+        </header>
+        <main>
+            {% include "components/titulo.html" %}
+            <div class="container">
+                {% bootstrap_messages %}
+                <h1>Galeria</h1>
+                {% if user.is_authenticated and user.tipo_usuario == "BARBEIRO" or user.is_authenticated and user.tipo_usuario == "ACIONISTA" %}
+                    <a class="btn btn-primary mb-3" href="{% url 'CadastraGaleria' %}">Cadastrar fotos</a>
+                {% endif %}
+                <div class="row g-3">
+                    {% for galeria in galerias %}
+                        <article class="col-12 col-sm-6 col-lg-4">
+                            <div class="card h-100">
+                                <button type="button"
+                                        class="btn p-0"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#foto-{{ galeria.pk }}"
+                                        aria-label="Ampliar foto: {{ galeria.descricao }}">
+                                    <img class="img-fluid"
+                                         src="{{ galeria.foto.thumb.url }}"
+                                         alt="{{ galeria.descricao }}"
+                                         loading="lazy">
+                                </button>
+                                <div class="card-body">
+                                    <p>{{ galeria.descricao }}</p>
+                                    <p>{{ galeria.barbeiro.usuario }} · {{ galeria.data }}</p>
+                                    {% if user.tipo_usuario == "ACIONISTA" or user.pk == galeria.barbeiro.usuario_id and user.tipo_usuario == "BARBEIRO" %}
+                                        <a class="btn btn-sm btn-primary"
+                                           href="{% url 'editar-foto' galeria.pk %}">Editar</a>
+                                        <button class="btn btn-sm btn-danger"
+                                                type="button"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#confirmar-exclusao-{{ galeria.pk }}">Excluir</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </article>
+                        <div class="modal fade"
+                             id="foto-{{ galeria.pk }}"
+                             tabindex="-1"
+                             aria-labelledby="descricao-{{ galeria.pk }}"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h2 class="modal-title fs-5"
+                                            id="descricao-{{ galeria.pk }}">{{ galeria.descricao }}</h2>
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Fechar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <img class="img-fluid"
+                                             src="{{ galeria.foto.url }}"
+                                             alt="{{ galeria.descricao }}"
+                                             loading="lazy">
+                                        <p class="mt-2 mb-0">Barbeiro: {{ galeria.barbeiro.usuario }}</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </article>
-                    <div class="modal fade" id="foto-{{ galeria.pk }}" tabindex="-1" aria-labelledby="descricao-{{ galeria.pk }}" aria-hidden="true">
-                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h2 class="modal-title fs-5" id="descricao-{{ galeria.pk }}">{{ galeria.descricao }}</h2>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <img class="img-fluid" src="{{ galeria.foto.url }}" alt="{{ galeria.descricao }}" loading="lazy">
-                                    <p class="mt-2 mb-0">Barbeiro: {{ galeria.barbeiro }}</p>
+                        <div class="modal fade"
+                             id="confirmar-exclusao-{{ galeria.pk }}"
+                             tabindex="-1"
+                             aria-labelledby="titulo-exclusao-{{ galeria.pk }}"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h2 class="modal-title fs-5" id="titulo-exclusao-{{ galeria.pk }}">Excluir foto</h2>
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Fechar"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Confirma a exclusão da foto “{{ galeria.descricao }}”?
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <form method="post" action="{% url 'excluir-foto' galeria.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Excluir foto</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                {% empty %}
-                    <p>Nenhuma foto publicada.</p>
-                {% endfor %}
+                    {% empty %}
+                        <p>Nenhuma foto publicada.</p>
+                    {% endfor %}
+                </div>
             </div>
-        </div>
-    </main>
-    <footer>{% include 'components/footer.html' %}</footer>
-</body>
+        </main>
+        <footer>
+            {% include "components/footer.html" %}
+        </footer>
+    </body>
 </html>

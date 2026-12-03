@@ -1,23 +1,29 @@
 {% load static bootstrap5 %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Eletro Jorge Barbas</title>
-		<link rel="stylesheet" href="{% static 'css/style.css' %}" />
-	</head>
-	<body>
-		<header>{%include 'components/navbar.html'%}</header>
-		<main>
-			{%include 'components/titulo.html'%}
-			{% bootstrap_messages %}
-
-			<div class="texto">
-				Venha desfrutar da nova linha de barbearias da Eletro Jorge! <br />
-				Eletro Jorge, a mais de 600 anos, trazendo inovação!
-			</div>
-		</main>
-		<footer>{%include 'components/footer.html'%}</footer>
-	</body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Eletro Jorge Barbas</title>
+        {% bootstrap_css %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+        {% bootstrap_javascript %}
+    </head>
+    <body>
+        <header>
+            {% include "components/navbar.html" %}
+        </header>
+        <main>
+            {% include "components/titulo.html" %}
+            {% bootstrap_messages %}
+            <div class="texto">
+                Venha desfrutar da nova linha de barbearias da Eletro Jorge!
+                <br />
+                Eletro Jorge, a mais de 600 anos, trazendo inovação!
+            </div>
+        </main>
+        <footer>
+            {% include "components/footer.html" %}
+        </footer>
+    </body>
 </html>

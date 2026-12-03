@@ -4,8 +4,25 @@ from django.contrib.auth.forms import UserCreationForm
 from .models import Agendamento, Barbeiro, Cliente, Galeria, Servico, Usuario
 
 
+class SelectComDados(forms.Select):
+    def __init__(self, *args, valores, **kwargs):
+        self.valores = valores
+        super().__init__(*args, **kwargs)
+
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        dados = self.valores.get(str(value), {})
+        for atributo, valor in dados.items():
+            option['attrs'][atributo] = valor
+        return option
+
+
 class EmailForms(forms.ModelForm):
     email = forms.EmailField(label='E-mail')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].label = 'Nome de usuário'
 
     def clean_email(self):
         email = self.cleaned_data['email']
@@ -13,9 +30,15 @@ class EmailForms(forms.ModelForm):
             raise forms.ValidationError('Este e-mail já está cadastrado.')
         return email
 
+    def clean_username(self):
+        username = self.cleaned_data['username']
+        if Usuario.objects.filter(username__iexact=username).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este nome de usuário já está em uso.')
+        return username
+
     class Meta:
         model = Usuario
-        fields = ['email']
+        fields = ['username', 'email']
 
 
 class UsuarioForms(UserCreationForm, EmailForms):
@@ -59,9 +82,40 @@ class AgendamentoForms(forms.ModelForm):
     def __init__(self, *args, cliente=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.cliente = cliente
-        self.fields['servico'].queryset = Servico.objects.filter(ativo=True)
+        barbeiros = Barbeiro.objects.select_related('usuario').all()
+        servicos = Servico.objects.filter(ativo=True)
+        self.fields['barbeiro'].queryset = barbeiros
+        self.fields['servico'].queryset = servicos
+        campo_barbeiro = self.fields['barbeiro']
+        campo_barbeiro.widget = SelectComDados(
+            valores={
+                str(barbeiro.pk): {'data-especialidade': barbeiro.especialidade}
+                for barbeiro in barbeiros
+            },
+        )
+        campo_barbeiro.widget.choices = campo_barbeiro.choices
+
+        campo_servico = self.fields['servico']
+        campo_servico.widget = SelectComDados(
+            valores={
+                str(servico.pk): {
+                    'data-tipo': servico.tipo,
+                    'data-preco': str(servico.preco),
+                }
+                for servico in servicos
+            },
+        )
+        campo_servico.widget.choices = campo_servico.choices
         if cliente is not None:
             del self.fields['cliente']
+
+    def clean(self):
+        dados = super().clean()
+        barbeiro = dados.get('barbeiro')
+        servico = dados.get('servico')
+        if barbeiro and servico and barbeiro.especialidade != servico.tipo:
+            self.add_error('servico', 'Escolha um serviço correspondente à especialidade do barbeiro.')
+        return dados
 
     def salvar_reserva(self):
         reserva = self.save(commit=False)

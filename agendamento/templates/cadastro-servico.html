@@ -1,28 +1,32 @@
 {% load static bootstrap5 %}
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Serviço</title>
-    {% bootstrap_css %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% bootstrap_javascript %}
-</head>
-<body>
-    <header>{% include 'components/navbar.html' %}</header>
-    <main>
-        {% include 'components/titulo.html' %}
-        <div class="container">
-            {% bootstrap_messages %}
-            <h1>Dados do serviço</h1>
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                {% bootstrap_form form %}
-                <button class="btn btn-primary" type="submit">Salvar</button>
-            </form>
-        </div>
-    </main>
-    <footer>{% include 'components/footer.html' %}</footer>
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Serviço</title>
+        {% bootstrap_css %}
+        <link rel="stylesheet" href="{% static 'css/style.css' %}">
+        {% bootstrap_javascript %}
+    </head>
+    <body>
+        <header>
+            {% include "components/navbar.html" %}
+        </header>
+        <main>
+            {% include "components/titulo.html" %}
+            <div class="container">
+                {% bootstrap_messages %}
+                <h1>Dados do serviço</h1>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <button class="btn btn-primary" type="submit">Salvar</button>
+                </form>
+            </div>
+        </main>
+        <footer>
+            {% include "components/footer.html" %}
+        </footer>
+    </body>
 </html>
