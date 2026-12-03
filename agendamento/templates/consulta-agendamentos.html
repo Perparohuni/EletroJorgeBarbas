@@ -1,46 +1,50 @@
-<!DOCTYPE html>
+{% load static bootstrap5 %}
+<!doctype html>
 <html lang="pt-br">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Lista de agendamento</title>
-		<link rel="stylesheet" href="../static/css/style.css" />
-		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
-	</head>
-	<body>
-		<header>{%include 'components/navbar.html'%}</header>
-		<main>
-			{%include 'components/titulo.html'%}
-
-			<div class="container">
-				<h1>Agendamentos</h1>
-
-				<table class="table table-info border border-dark">
-					<thead>
-						<tr>
-							<th scope="col">Cliente</th>
-							<th scope="col">Barbeiro</th>
-							<th scope="col">Data Agendamento</th>
-							<th scope="col">Horário</th>
-							<th scope="col">Observações</th>
-							<th scope="col">Valor total</th>
-						</tr>
-					</thead>
-					<tbody>
-						{%for agendamento in agendamentos%}
-						<tr>
-							<td>{{agendamento.cliente}}</td>
-							<td>{{agendamento.barbeiro}}</td>
-							<td>{{agendamento.data_agendamento}}</td>
-							<td>{{agendamento.horario}}</td>
-							<td>{{agendamento.observacao}}</td>
-							<td>{{agendamento.total}}</td>
-						</tr>
-						{%endfor%}
-					</tbody>
-				</table>
-			</div>
-		</main>
-		<footer>{%include 'components/footer.html'%}</footer>
-	</body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agendamentos</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <header>{% include 'components/navbar.html' %}</header>
+    <main>
+        {% include 'components/titulo.html' %}
+        <div class="container">
+            {% bootstrap_messages %}
+            <h1>Agendamentos</h1>
+            <div class="table-responsive">
+                <table class="table table-info border border-dark">
+                    <thead>
+                        <tr><th>Cliente</th><th>Barbeiro</th><th>Serviço</th><th>Data</th><th>Horário</th><th>Observações</th><th>Valor total</th><th>Situação</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for reserva in agendamentos %}
+                            <tr>
+                                <td>{{ reserva.cliente }}</td><td>{{ reserva.barbeiro }}</td><td>{{ reserva.servico }}</td>
+                                <td>{{ reserva.data_agendamento }}</td><td>{{ reserva.horario|time:"H:i" }}</td>
+                                <td>{{ reserva.observacao|default:"—" }}</td><td>R$ {{ reserva.total }}</td>
+                                <td>{{ reserva.status_exibicao }}</td>
+                                <td>
+                                    {% if reserva.futuro and reserva.status == 'AGENDADO' %}
+                                        {% if user.tipo_usuario == 'ACIONISTA' %}
+                                            <a href="{% url 'editar-agendamento' reserva.pk %}">Editar</a>
+                                        {% endif %}
+                                        <a href="{% url 'cancelar-agendamento' reserva.pk %}">Cancelar</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="9">Nenhum agendamento encontrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <footer>{% include 'components/footer.html' %}</footer>
+</body>
 </html>

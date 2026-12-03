@@ -1,26 +1,44 @@
-<!DOCTYPE html>
+{% load static bootstrap5 %}
+<!doctype html>
 <html lang="pt-br">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Document</title>
-		<link rel="stylesheet" href="../static/css/style.css" />
-	</head>
-	<body>
-		<header>{%include 'components/navbar.html'%}</header>
-		<main>
-			{%include 'components/titulo.html'%}
-			<div class="texto">
-				<p class="tituluzinho">Veja o nosso catalogo de serviços</p>
-				<div class="list-wrapper">
-					<ul style="list-style: none">
-						<li>Descabelamento: R$3,34</li>
-						<li>Reverter o crescimento da sua barba: R$4,77</li>
-						<li>Dessugeirização de seus fios capilares: R$2,12</li>
-					</ul>
-				</div>
-			</div>
-		</main>
-		<footer>{%include 'components/footer.html'%}</footer>
-	</body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Serviços</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <header>{% include 'components/navbar.html' %}</header>
+    <main>
+        {% include 'components/titulo.html' %}
+        <div class="container">
+            {% bootstrap_messages %}
+            <h1>{% if gerenciar %}Gerenciar serviços{% else %}Serviços oferecidos{% endif %}</h1>
+            {% if gerenciar %}<p><a href="{% url 'CadastraServico' %}">Cadastrar serviço</a></p>{% endif %}
+            <div class="table-responsive">
+                <table class="table table-info border border-dark">
+                    <thead>
+                        <tr><th>Serviço</th><th>Duração</th><th>Preço</th>{% if gerenciar %}<th>Situação</th><th>Ações</th>{% endif %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for servico in servicos %}
+                            <tr>
+                                <td>{{ servico }}</td><td>{{ servico.duracao }} min</td><td>R$ {{ servico.preco }}</td>
+                                {% if gerenciar %}
+                                    <td>{{ servico.ativo|yesno:"Ativo,Inativo" }}</td>
+                                    <td><a href="{% url 'editar-servico' servico.pk %}">Editar</a></td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="{% if gerenciar %}5{% else %}3{% endif %}">Nenhum serviço disponível.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <footer>{% include 'components/footer.html' %}</footer>
+</body>
 </html>

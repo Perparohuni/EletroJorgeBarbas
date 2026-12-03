@@ -1,52 +1,58 @@
-<!DOCTYPE html>
+{% load static bootstrap5 %}
+<!doctype html>
 <html lang="pt-br">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Lista de fotos</title>
-		<link rel="stylesheet" href="../static/css/style.css" />
-		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
-	</head>
-	<body>
-		<header>{%include 'components/navbar.html'%}</header>
-		<main>
-			{%include 'components/titulo.html'%}
-
-			<div class="container">
-				<h1>Fotos</h1>
-
-				<table class="table table-info border border-dark">
-					<thead>
-						<tr>
-							<th scope="col">Barbeiro</th>
-							<th scope="col">descrição</th>
-							<th scope="col">data</th>
-							<th scope="col">foto</th>
-						</tr>
-					</thead>
-					<tbody>
-						{%for galeria in galerias%}
-						<tr style="height: 15rem">
-							<td>{{galeria.barbeiro}}</td>
-							<td>{{galeria.descricao}}</td>
-							<td>{{galeria.data}}</td>
-							<td>
-								<a
-									href="#modal{{galeria.id}}"
-									data-toggle="modal"
-									>{{galeria.id}}</a
-								>
-							</td>
-						</tr>
-						<div
-							class="modal fade bd-example-modal-lg show"
-							id="modal{{galeria.id}}"
-						></div>
-						{%endfor%}
-					</tbody>
-				</table>
-			</div>
-		</main>
-		<footer>{%include 'components/footer.html'%}</footer>
-	</body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Galeria</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <header>{% include 'components/navbar.html' %}</header>
+    <main>
+        {% include 'components/titulo.html' %}
+        <div class="container">
+            {% bootstrap_messages %}
+            <h1>Galeria</h1>
+            <div class="row g-3">
+                {% for galeria in galerias %}
+                    <article class="col-12 col-sm-6 col-lg-4">
+                        <div class="card h-100">
+                            <button type="button" class="btn p-0" data-bs-toggle="modal" data-bs-target="#foto-{{ galeria.pk }}" aria-label="Ampliar foto: {{ galeria.descricao }}">
+                                <img class="img-fluid" src="{{ galeria.foto.thumb.url }}" alt="{{ galeria.descricao }}" loading="lazy">
+                            </button>
+                            <div class="card-body">
+                                <p>{{ galeria.descricao }}</p>
+                                <p>{{ galeria.barbeiro }} · {{ galeria.data }}</p>
+                                {% if user.tipo_usuario == 'ACIONISTA' or user.pk == galeria.barbeiro.usuario_id and user.tipo_usuario == 'BARBEIRO' %}
+                                    <a href="{% url 'editar-foto' galeria.pk %}">Editar</a>
+                                    <a href="{% url 'excluir-foto' galeria.pk %}">Excluir</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                    <div class="modal fade" id="foto-{{ galeria.pk }}" tabindex="-1" aria-labelledby="descricao-{{ galeria.pk }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h2 class="modal-title fs-5" id="descricao-{{ galeria.pk }}">{{ galeria.descricao }}</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <img class="img-fluid" src="{{ galeria.foto.url }}" alt="{{ galeria.descricao }}" loading="lazy">
+                                    <p class="mt-2 mb-0">Barbeiro: {{ galeria.barbeiro }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>Nenhuma foto publicada.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+    <footer>{% include 'components/footer.html' %}</footer>
+</body>
 </html>

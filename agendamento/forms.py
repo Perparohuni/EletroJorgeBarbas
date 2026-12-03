@@ -1,57 +1,94 @@
 from django import forms
-from .models import *
 from django.contrib.auth.forms import UserCreationForm
+
+from .models import Agendamento, Barbeiro, Cliente, Galeria, Servico, Usuario
+
+
+class EmailForms(forms.ModelForm):
+    email = forms.EmailField(label='E-mail')
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if Usuario.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este e-mail já está cadastrado.')
+        return email
+
+    class Meta:
+        model = Usuario
+        fields = ['email']
+
+
+class UsuarioForms(UserCreationForm, EmailForms):
+    class Meta(UserCreationForm.Meta):
+        model = Usuario
+        fields = ['username', 'email']
+
 
 class ClienteForms(forms.ModelForm):
     class Meta:
         model = Cliente
-        fields = ['usuario', 'cpf', 'telefone', 'faixa_etaria', 'sexo']
+        fields = ['cpf', 'telefone', 'faixa_etaria', 'sexo']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance._state.adding:
+            self.fields['cpf'].disabled = True
+
 
 class BarbeiroForms(forms.ModelForm):
     class Meta:
         model = Barbeiro
-        fields = ['usuario', 'especialidade', 'telefone']
+        fields = ['especialidade', 'telefone']
+
 
 class ServicoForms(forms.ModelForm):
     class Meta:
         model = Servico
         fields = ['tipo', 'duracao', 'preco', 'ativo']
 
+
 class AgendamentoForms(forms.ModelForm):
     class Meta:
         model = Agendamento
-        fields = ['data_agendamento', 'horario', 'observacao', 'cliente', 'servico', 'barbeiro', 'total']
-    
-    def __init__(self, *args, usuario_logado=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        if usuario_logado:
-            if usuario_logado.tipo_usuario == 'USUARIO':
-                cliente = Cliente.objects.get(usuario=usuario_logado)
-                self.fields['cliente'].queryset = Cliente.objects.filter(
-                    pk=cliente.pk
-                ) if cliente else Cliente.objects.none()
-                self.fields['cliente'].initial = cliente
-                self.fields['cliente'].disabled = True
-            else:
-                self.fields['cliente'].queryset = Cliente.objects.all()
+        fields = ['cliente', 'barbeiro', 'servico', 'data_agendamento', 'horario', 'observacao']
+        widgets = {
+            'data_agendamento': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+            'horario': forms.TimeInput(format='%H:%M:%S', attrs={'type': 'time', 'step': '1'}),
+        }
 
-class LoginForm(forms.ModelForm):
-    class Meta:
-        model = Usuario
-        fields = ['username', 'password']
+    def __init__(self, *args, cliente=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.cliente = cliente
+        self.fields['servico'].queryset = Servico.objects.filter(ativo=True)
+        if cliente is not None:
+            del self.fields['cliente']
+
+    def salvar_reserva(self):
+        reserva = self.save(commit=False)
+        if self.cliente is not None:
+            reserva.cliente = self.cliente
+
+        # Serializa pedidos que compartilham cliente ou barbeiro no MySQL.
+        Barbeiro.objects.select_for_update().get(pk=reserva.barbeiro_id)
+        Cliente.objects.select_for_update().get(pk=reserva.cliente_id)
+        servico = Servico.objects.select_for_update().get(pk=reserva.servico_id)
+        if not servico.ativo or servico.preco <= 0 or servico.duracao <= 0:
+            raise forms.ValidationError('Este serviço está indisponível para agendamento.')
+
+        reserva.total = servico.preco
+        reserva.duracao = servico.duracao
+        reserva.validar_horario()
+        reserva.save()
+        return reserva
+
 
 class GaleriaForms(forms.ModelForm):
     class Meta:
         model = Galeria
-        fields = '__all__'
+        fields = ['barbeiro', 'foto', 'descricao']
 
-class UsuarioForms(UserCreationForm):
-    class Meta:
-        model = Usuario
-        fields = ['username', 'email']
-
-
-class ClienteCadastroForms(forms.ModelForm):
-    class Meta:
-        model = Cliente
-        exclude = ['usuario']
+    def __init__(self, *args, barbeiro=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if barbeiro is not None:
+            self.instance.barbeiro = barbeiro
+            del self.fields['barbeiro']

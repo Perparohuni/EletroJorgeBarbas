@@ -1,0 +1,36 @@
+{% load static bootstrap5 %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titulo }}</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <header>{% include 'components/navbar.html' %}</header>
+    <main>
+        {% include 'components/titulo.html' %}
+        <div class="container">
+            {% bootstrap_messages %}
+            <h1>{{ titulo }}</h1>
+            <p>Confirma a operação para <strong>{{ objeto }}</strong>?</p>
+            {% if objeto.data_agendamento %}
+                <p>{{ objeto.servico }} · {{ objeto.data_agendamento }} às {{ objeto.horario|time:"H:i" }}</p>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">Confirmar</button>
+                {% if objeto.data_agendamento %}
+                    <a class="btn btn-secondary" href="{% url 'consulta-agendamento' %}">Voltar</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="{% url 'consulta-galeria' %}">Voltar</a>
+                {% endif %}
+            </form>
+        </div>
+    </main>
+    <footer>{% include 'components/footer.html' %}</footer>
+</body>
+</html>

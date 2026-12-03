@@ -1,21 +1,30 @@
 <nav>
-	{% if user.is_authenticated%}
-	<a class="menu-header" href="/">Home</a>
-	<a class="menu-header" href="servicos">Veja os serviços ofertados</a>
-	<a class="menu-header" href="agendamento">Fazer agendamento</a>
-	<a class="menu-header" href="consulta-agendamento">Consultar Agendamentos</a>
-	{%if user.tipo_usuario == 'BARBEIRO' or user.tipo_usuario == 'ACIONISTA'%}
-	<a class="menu-header" href="CadastraCliente">Cadastrar cliente</a>
-	<a class="menu-header" href="CadastraBarbeiro">Cadastrar barbeiro</a>
-	<a class="menu-header" href="CadastraServico">Cadastrar serviço</a>
-	<a class="menu-header" href="CadastraGaleria">Cadastrar fotos</a>
-	<a class="menu-header" href="consulta-cliente">Consultar Clientes</a>
-	<a class="menu-header" href="consulta-galeria">Consultar Fotos</a>
-	{%endif%}
-	<a class="menu-header" href="logout">Logout</a>
-	{%else%}
-	<a class="menu-header" href="/">Home</a>
-	<a class="menu-header" href="login">Login</a>
-	<a class="menu-header" href="cadastrar">Cadastro</a>
-	{%endif%}
+    <a class="menu-header" href="{% url 'index' %}">Home</a>
+    <a class="menu-header" href="{% url 'servicos' %}">Serviços</a>
+    <a class="menu-header" href="{% url 'consulta-galeria' %}">Galeria</a>
+    {% if user.is_authenticated %}
+        {% if user.tipo_usuario == 'ACIONISTA' or user.tipo_usuario == 'CLIENTE' %}
+            <a class="menu-header" href="{% url 'agendamento' %}">Fazer agendamento</a>
+        {% endif %}
+        <a class="menu-header" href="{% url 'consulta-agendamento' %}">Consultar agendamentos</a>
+        {% if user.tipo_usuario == 'ACIONISTA' or user.tipo_usuario == 'BARBEIRO' %}
+            <a class="menu-header" href="{% url 'gerenciar-servicos' %}">Gerenciar serviços</a>
+            <a class="menu-header" href="{% url 'CadastraGaleria' %}">Cadastrar fotos</a>
+        {% endif %}
+        {% if user.tipo_usuario == 'ACIONISTA' %}
+            <a class="menu-header" href="{% url 'consulta-cliente' %}">Clientes</a>
+            <a class="menu-header" href="{% url 'consulta-barbeiro' %}">Barbeiros</a>
+            <a class="menu-header" href="{% url 'admin:index' %}">Administração</a>
+        {% endif %}
+        {% if user.tipo_usuario == 'CLIENTE' or user.tipo_usuario == 'BARBEIRO' %}
+            <a class="menu-header" href="{% url 'perfil' %}">Meu perfil</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button class="menu-header" type="submit">Sair</button>
+        </form>
+    {% else %}
+        <a class="menu-header" href="{% url 'login' %}">Login</a>
+        <a class="menu-header" href="{% url 'cadastrar' %}">Cadastro</a>
+    {% endif %}
 </nav>

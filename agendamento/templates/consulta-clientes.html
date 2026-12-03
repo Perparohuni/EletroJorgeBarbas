@@ -1,43 +1,40 @@
+{% load static bootstrap5 %}
 <!doctype html>
 <html lang="pt-br">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Lista de clientes</title>
-		<link rel="stylesheet" href="../static/css/style.css" />
-		{%load bootstrap5%} {%bootstrap_css%} {%bootstrap_javascript%}
-	</head>
-	<body>
-		<header>{%include 'components/navbar.html'%}</header>
-		<main>
-			{%include 'components/titulo.html'%}
-
-			<div class="container">
-				<h1>Clientes</h1>
-
-				<table class="table table-info border border-dark">
-					<thead>
-						<tr>
-							<th scope="col">Usuario</th>
-							<th scope="col">CPF</th>
-							<th scope="col">Nome</th>
-							<th scope="col">E-mail</th>
-							<th scope="col">Telefone</th>
-						</tr>
-					</thead>
-					<tbody>
-						{%for cliente in clientes%}
-						<tr>
-							<td>{{cliente.usuario}}</td>
-							<td>{{cliente.cpf}}</td>
-							<td>{{cliente.usuario.email}}</td>
-							<td>{{cliente.telefone}}</td>
-						</tr>
-						{%endfor%}
-					</tbody>
-				</table>
-			</div>
-		</main>
-		<footer>{%include 'components/footer.html'%}</footer>
-	</body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% bootstrap_javascript %}
+</head>
+<body>
+    <header>{% include 'components/navbar.html' %}</header>
+    <main>
+        {% include 'components/titulo.html' %}
+        <div class="container">
+            {% bootstrap_messages %}
+            <h1>Clientes</h1>
+            <p><a href="{% url 'CadastraCliente' %}">Cadastrar cliente</a></p>
+            <div class="table-responsive">
+                <table class="table table-info border border-dark">
+                    <thead><tr><th>Usuário</th><th>CPF</th><th>E-mail</th><th>Telefone</th><th>Ações</th></tr></thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                            <tr>
+                                <td>{{ cliente.usuario }}</td><td>{{ cliente.cpf }}</td>
+                                <td>{{ cliente.usuario.email }}</td><td>{{ cliente.telefone }}</td>
+                                <td><a href="{% url 'editar-cliente' cliente.pk %}">Editar</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5">Nenhum cliente cadastrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <footer>{% include 'components/footer.html' %}</footer>
+</body>
 </html>
